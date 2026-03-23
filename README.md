@@ -1,41 +1,36 @@
-# AidFlow - Decentralized Finance Platform for Relief Allocation
+# AidFlow
 
-AidFlow started as a transparent funding flow for relief cases where donors want something better than a spreadsheet and a promise. Requests are created on-chain, donations go into the contract, and the app only adds the off-chain pieces that make the workflow usable: sign-in, review notes, and a readable activity trail.
+AidFlow is a relief-funding dApp built around a simple constraint: if money is raised for a case, the request, funding, and payout trail should be visible without trusting a spreadsheet or a private ops inbox.
 
-## What It Does
+The contract owns request state and fund movement. The web app handles the parts that make the workflow usable in practice: wallet connections, review notes, and an activity timeline tied back to the on-chain request id.
 
-The flow is simple on purpose. Someone opens a request, an admin reviews it, donors fund it from a wallet, and the disbursement happens from the contract. The project is less about market modelling and more about proving that a relief allocation flow can stay visible from request to payout.
+## Product Flow
+
+1. A relief request is created on-chain.
+2. An operator reviews the request and records notes off-chain.
+3. Donors fund the request directly from a wallet.
+4. Funds are disbursed from the contract.
+5. The request page keeps the operational context in one place: status, progress, notes, and transaction history.
 
 ## Stack
 
 - React 19 + TypeScript + Vite
-- Tailwind CSS + shadcn/ui
+- Tailwind CSS + shadcn/ui primitives
 - Solidity + Hardhat + ethers.js
-- Convex for auth, review metadata, and activity indexing
+- Convex for auth, review notes, and request activity records
 
-## Architecture
+## What Lives Where
 
-- The contract holds the real request status, target amount, raised amount, and disbursement flow.
-- The frontend reads request data through a small typed blockchain service instead of calling `ethers.Contract` all over the UI.
-- Convex is used for sign-in, admin review notes, and activity records keyed by `chainRequestId`.
+- `contracts/` contains the Solidity contract and the on-chain request lifecycle.
+- `src/services/blockchain/` wraps all contract reads and writes behind a typed service layer.
+- `src/features/requests/` contains request types, mappers, formatters, analytics, and audit helpers.
+- `src/convex/` stores review metadata and request activity keyed by `chainRequestId`.
+- `test/` contains contract tests.
 
-Additional details:
+More detail:
 
 - [Architecture Notes](./docs/architecture.md)
 - [Deployment Guide](./docs/deployment.md)
-
-## Repository Layout
-
-```text
-contracts/          Solidity contracts
-scripts/            Deployment and ABI export helpers
-src/config/         Environment parsing and runtime config
-src/features/       Domain types, mappers, analytics, formatters
-src/services/       Blockchain access layer
-src/convex/         Convex schema, queries, and mutations
-test/               Hardhat contract tests
-docs/               Project and deployment documentation
-```
 
 ## Local Setup
 
@@ -45,9 +40,9 @@ docs/               Project and deployment documentation
 pnpm install
 ```
 
-### 2. Configure environment
+### 2. Create your environment file
 
-Copy `.env.example` to `.env` and set:
+Copy `.env.example` to `.env` and set the values you need for local development:
 
 - `VITE_CONVEX_URL`
 - `VITE_CONTRACT_ADDRESS`
@@ -57,13 +52,13 @@ Copy `.env.example` to `.env` and set:
 - `AIDFLOW_EMAIL_API_URL`
 - `AIDFLOW_EMAIL_API_KEY`
 
-### 3. Start a local blockchain
+### 3. Start the local chain
 
 ```bash
 pnpm dev:chain
 ```
 
-### 4. Compile contracts and export ABI
+### 4. Compile the contract and export the ABI
 
 ```bash
 pnpm compile
@@ -82,21 +77,17 @@ pnpm dev:convex
 pnpm dev
 ```
 
-## Scripts
+## Useful Commands
 
-- `pnpm dev` starts the Vite frontend
-- `pnpm dev:chain` starts a local Hardhat node
-- `pnpm dev:convex` starts Convex locally
-- `pnpm compile` compiles Solidity and exports the ABI to `src/abi`
-- `pnpm test:contracts` runs Hardhat tests
-- `pnpm test:unit` runs Vitest unit tests
-- `pnpm lint` runs ESLint
-- `pnpm build` runs the production frontend build
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm test`
+- `pnpm build`
 
-## Notes
+## Current Tradeoffs
 
-- Activity history currently records transactions made through this app. If someone interacts with the contract directly from another frontend or script, the on-chain state is still correct, but the Convex timeline will not automatically pick that up yet.
-- Review notes are operational data for admins. They help with moderation, but they are not enforced by the smart contract itself.
+- The activity feed only knows about transactions initiated through this app. Direct contract interactions from another frontend or script will still update on-chain state, but they will not show up in Convex until an event indexer is added.
+- Review notes help operators work through a request queue, but they are not contract-enforced policy.
 
 ## License
 

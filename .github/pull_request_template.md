@@ -2,6 +2,12 @@
 
 -
 
+## Scope
+
+- Contract impact:
+- Frontend impact:
+- Convex impact:
+
 ## Validation
 
 - [ ] `pnpm lint`

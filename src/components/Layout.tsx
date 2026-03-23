@@ -69,11 +69,11 @@ export default function Layout({ children }: { children: ReactNode }) {
         {isWrongNetwork || !contractAddressConfigured ? (
           <Alert className="mb-6 border-amber-200 bg-amber-50 text-amber-900">
             <ShieldAlert className="h-4 w-4" />
-            <AlertTitle>Network configuration required</AlertTitle>
+            <AlertTitle>Network check required</AlertTitle>
             <AlertDescription>
               {isWrongNetwork
                 ? `Connected chain id ${chainId ?? "unknown"} does not match the configured chain id ${supportedChainId}. Switch networks before sending transactions.`
-                : "Set VITE_CONTRACT_ADDRESS in your environment before using transaction flows."}
+                : "Set VITE_CONTRACT_ADDRESS before using write actions from the UI."}
             </AlertDescription>
           </Alert>
         ) : null}
@@ -86,7 +86,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </motion.div>
       </main>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        <p>© 2026 AidFlow. Built for transparent relief funding.</p>
+        <p>© 2026 AidFlow. Built to keep relief requests auditable from intake to payout.</p>
       </footer>
     </div>
   );

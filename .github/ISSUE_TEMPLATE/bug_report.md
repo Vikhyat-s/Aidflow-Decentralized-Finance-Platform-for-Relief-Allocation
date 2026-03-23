@@ -8,25 +8,28 @@ assignees: ""
 
 ## Summary
 
-Describe the bug clearly.
+Describe the issue in one or two sentences.
 
 ## Steps To Reproduce
 
 1. Go to `...`
-2. Click `...`
-3. Observe `...`
+2. Connect `...`
+3. Submit / approve / donate `...`
+4. Observe `...`
 
-## Expected Behavior
+## Expected Result
 
-Describe the expected result.
+What should have happened instead?
 
 ## Environment
 
 - Browser:
 - Wallet:
-- Network:
+- Network / chain id:
+- Contract address:
 - Commit / branch:
+- Transaction hash (if applicable):
 
-## Additional Context
+## Extra Context
 
-Add screenshots, logs, or transaction hashes if relevant.
+Add screenshots, logs, or request ids if they help reproduce the issue.

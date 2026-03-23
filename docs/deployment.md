@@ -1,17 +1,15 @@
 # Deployment Guide
 
-## Before You Start
+## Requirements
 
 - Node.js 20+
 - pnpm 9+
-- A Convex project
-- A funded wallet for the target chain
+- a Convex project
+- a funded wallet on the target chain
 
 ## Environment
 
-Use `.env.example` as the base file for both the frontend and Convex/server-side values.
-
-You will need at least:
+Start from `.env.example` and fill in:
 
 - `VITE_CONVEX_URL`
 - `VITE_CONTRACT_ADDRESS`
@@ -21,18 +19,18 @@ You will need at least:
 - `AIDFLOW_EMAIL_API_URL`
 - `AIDFLOW_EMAIL_API_KEY`
 
-## Local Flow
+## Local Deployment Flow
 
 1. Run `pnpm install`
-2. Start `pnpm dev:chain`
-3. Run `pnpm compile`
-4. Deploy with `pnpm deploy:local`
-5. Update `VITE_CONTRACT_ADDRESS`
-6. Start `pnpm dev:convex`
-7. Start `pnpm dev`
+2. Start the local chain with `pnpm dev:chain`
+3. Compile contracts with `pnpm compile`
+4. Deploy locally with `pnpm deploy:local`
+5. Set the deployed `VITE_CONTRACT_ADDRESS`
+6. Start Convex with `pnpm dev:convex`
+7. Start the app with `pnpm dev`
 
 ## Production Notes
 
-- Deploy the contract first and export the ABI before shipping the frontend.
-- Keep secrets out of the repo; only `.env.example` should be committed.
-- If you want a full activity feed for transactions executed outside this UI, add a contract event indexer instead of relying on client-submitted activity records.
+- Deploy the contract first, then export the ABI before publishing the frontend.
+- Keep secrets out of the repository. Only `.env.example` should be committed.
+- If you want a complete activity trail for transactions made outside this UI, add a contract event indexer instead of relying only on client-submitted activity records.

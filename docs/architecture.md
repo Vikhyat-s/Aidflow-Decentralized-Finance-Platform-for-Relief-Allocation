@@ -1,21 +1,41 @@
 # Architecture Notes
 
-## Core Split
+AidFlow is split around one rule: money and lifecycle state belong on-chain; operational context belongs off-chain.
 
-- The Solidity contract owns the request lifecycle, funding totals, and disbursement path.
-- The React app reads requests through `src/services/blockchain/reliefFund.ts` and keeps the UI logic in `src/features/requests`.
-- Convex only keeps the extra operational context that makes the app usable: sign-in, review notes, and activity entries.
+## On-Chain Responsibilities
+
+The Solidity contract owns:
+
+- request creation
+- status transitions
+- funding totals
+- disbursement rules
+- admin-only review actions
+
+If the app and the contract ever disagree, the contract wins.
+
+## Off-Chain Responsibilities
+
+Convex is only used for the data that makes the workflow practical but does not need to be enforced on-chain:
+
+- sign-in
+- review notes
+- activity records keyed by `chainRequestId`
+- lightweight request metadata for the dashboard experience
 
 ## Frontend Structure
 
-- `src/config`: validated environment access
-- `src/features/requests`: request types, enum mappers, ETH/wei formatting, analytics helpers
-- `src/services/blockchain`: all `ethers` interaction
-- `src/pages`: thin view containers that call services and render domain data
+- `src/config`: validated environment loading
+- `src/services/blockchain`: contract reads and writes
+- `src/features/requests`: domain types, mappers, formatting, analytics, and audit helpers
+- `src/pages`: page-level containers that orchestrate data and render UI
 
-## Contract Behavior
+## Request Lifecycle
 
-- Requests move through `Pending -> Approved -> Funded -> Completed`, with `Rejected` as a terminal rejection state.
-- Donations are capped at the remaining funding requirement to avoid accidental overfunding.
-- Disbursement supports approved partially funded requests as well as fully funded requests.
-- Ownership and reentrancy protection come from OpenZeppelin.
+Requests move through `Pending -> Approved -> Funded -> Completed`, with `Rejected` as a terminal state.
+
+Important behavior:
+
+- donations are capped at the remaining amount so a request cannot be overfunded by mistake
+- approved requests can still be disbursed before the target is fully met if the operator decides that is the right outcome
+- ownership and reentrancy protection come from OpenZeppelin
